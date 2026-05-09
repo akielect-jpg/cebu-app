@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cebu English Master</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700&display=swap');
+
+       
+
+        :root {
+
+            --primary: #2563eb;
+
+            --primary-light: #dbeafe;
+
+            --success: #10b981;
+
+            --error: #ef4444;
+
+        }
+
+ 
+
+        body {
+
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+
+            background-color: #f0f9ff;
+
+            color: #1e293b;
+
+            -webkit-tap-highlight-color: transparent;
+
+        }
+
+ 
+
+        .screen {
+
+            display: none;
+
+            animation: fadeIn 0.3s ease-out;
+
+        }
+
+ 
+
+        .screen.active {
+
+            display: flex;
+
+            flex-direction: column;
+
+        }
+
+ 
+
+        @keyframes fadeIn {
+
+            from { opacity: 0; transform: translateY(10px); }
+
+            to { opacity: 1; transform: translateY(0); }
+
+        }
+
+ 
+
+        .btn-bounce:active {
+
+            transform: scale(0.95);
+
+        }
+
+    </style>
+
+</head>
+
+<body class="min-h-screen">
+
+ 
+
+    <div id="app" class="max-w-md mx-auto min-h-screen px-4 pb-8">
+
+       
+
+        <!-- --- HOME SCREEN --- -->
+
+        <div id="home-screen" class="screen active pt-8">
+
+            <header class="text-center mb-8">
+
+                <h1 class="text-3xl font-extrabold text-blue-700 tracking-tight">Cebu Master</h1>
+
+                <p class="text-sm text-blue-500 font-bold mt-2">セブ留学体験から学ぶ重要50単語</p>
+
+            </header>
+
+ 
+
+            <div id="section-list" class="space-y-4">
+
+                <!-- Section cards will be injected here -->
+
+            </div>
+
+ 
+
+            <footer class="mt-12 text-center text-xs text-slate-400">
+
+                &copy; 2024 Cebu English Master App
+
+            </footer>
+
+        </div>
+
+ 
+
+        <!-- --- QUIZ SCREEN --- -->
+
+        <div id="quiz-screen" class="screen pt-6">
+
+            <div class="flex justify-between items-center mb-6">
+
+                <button onclick="confirmExit()" class="flex items-center text-slate-400 font-bold text-sm hover:text-red-500 transition-colors">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+
+                        <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+
+                    </svg>
+
+                    中断して戻る
+
+                </button>
+
+                <div id="progress-text" class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-black"></div>
+
+            </div>
+
+ 
+
+            <div class="bg-white rounded-3xl shadow-xl shadow-blue-200/50 p-6 flex flex-col min-h-[500px]">
+
+                <!-- Hint section -->
+
+                <div class="mb-8">
+
+                    <span class="inline-block px-2 py-1 bg-slate-100 text-slate-500 text-[10px] font-black rounded mb-2 tracking-widest">MEANING / HINT</span>
+
+                    <h2 id="hint-text" class="text-2xl font-bold text-slate-800 leading-tight mb-2"></h2>
+
+                    <p id="phrase-hint-text" class="text-blue-500 font-medium text-sm"></p>
+
+                </div>
+
+ 
+
+                <!-- Phrase section -->
+
+                <div class="flex-grow flex items-center justify-center py-8 bg-slate-50 rounded-2xl border border-slate-100 px-4">
+
+                    <p id="phrase-display" class="text-xl text-center text-slate-700 font-medium italic leading-relaxed"></p>
+
+                </div>
+
+ 
+
+                <!-- Answer section (Hidden initially) -->
+
+                <div id="answer-area" class="hidden mt-6 space-y-6 animate-fadeIn">
+
+                    <div class="text-center">
+
+                        <span class="text-[10px] text-slate-400 font-bold tracking-tighter block mb-1 uppercase">Correct Word</span>
+
+                        <div id="correct-word" class="text-4xl font-black text-blue-600 tracking-tight"></div>
+
+                    </div>
+
+ 
+
+                    <!-- Audio Buttons -->
+
+                    <div class="grid grid-cols-2 gap-3">
+
+                        <button onclick="playAudio('phrase')" class="btn-bounce py-3 bg-blue-600 text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-blue-200">
+
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+
+                            </svg>
+
+                            フレーズ
+
+                        </button>
+
+                        <button onclick="playAudio('word')" class="btn-bounce py-3 bg-white border-2 border-blue-100 text-blue-600 rounded-xl font-bold text-sm flex items-center justify-center gap-2">
+
+                            単語のみ
+
+                        </button>
+
+                    </div>
+
+ 
+
+                    <!-- Judgement Buttons -->
+
+                    <div class="flex gap-4 pt-2">
+
+                        <button onclick="handleJudge(false)" class="btn-bounce flex-1 py-4 bg-rose-50 text-rose-500 rounded-2xl font-black border border-rose-100">✕ 違った</button>
+
+                        <button onclick="handleJudge(true)" class="btn-bounce flex-1 py-4 bg-emerald-500 text-white rounded-2xl font-black shadow-lg shadow-emerald-100">◯ 合ってた</button>
+
+                    </div>
+
+                </div>
+
+ 
+
+                <!-- Show Answer Action -->
+
+                <div id="action-area" class="mt-8">
+
+                    <button id="show-answer-btn" onclick="revealAnswer()" class="btn-bounce w-full py-5 bg-blue-700 text-white rounded-2xl font-black text-lg shadow-xl shadow-blue-200">
+
+                        答えを見る
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+ 
+
+    <script>
+
+        // --- DATA ---
+
+        const WORDS = [
+
+            { id: 1, word: "hear", hint: "聞こえる", phrase: "(____) you hear me?", p_hint: "聞こえますか？" },
+
+            { id: 2, word: "recently", hint: "最近", phrase: "Something that happened (____).", p_hint: "最近あったこと。" },
+
+            { id: 3, word: "study abroad", hint: "留学する", phrase: "Go (____).", p_hint: "留学に行く。" },
+
+            { id: 4, word: "the end of", hint: "〜の末", phrase: "(____) last year.", p_hint: "昨年末。" },
+
+            { id: 5, word: "for two months", hint: "2ヶ月間", phrase: "I was there (____).", p_hint: "2ヶ月間そこにいました。" },
+
+            { id: 6, word: "first time", hint: "初めて", phrase: "It was my (____).", p_hint: "初めてでした。" },
+
+            { id: 7, word: "nervous", hint: "ドキドキ・緊張", phrase: "I was so (____).", p_hint: "すごく緊張しました/ドキドキした。" },
+
+            { id: 8, word: "language", hint: "言語・語学", phrase: "(____) school.", p_hint: "語学学校。" },
+
+            { id: 9, word: "interaction", hint: "交流", phrase: "(____) with locals.", p_hint: "現地の人との交流。" },
+
+            { id: 10, word: "perspective", hint: "世界観・視点", phrase: "My (____) broadened.", p_hint: "世界観/視野が広がった。" },
+
+            { id: 11, word: "broaden", hint: "広げる", phrase: "(____) my horizons.", p_hint: "自分の世界を広げる。" },
+
+            { id: 12, word: "local", hint: "地元の人", phrase: "Connecting with (____)s.", p_hint: "現地の人と繋がる。" },
+
+            { id: 13, word: "upbeat", hint: "陽気な・前向きな", phrase: "Everyone is so (____).", p_hint: "みんなすごく陽気です。" },
+
+            { id: 14, word: "full of", hint: "〜に満ちた", phrase: "(____) energy.", p_hint: "エネルギーに満ち溢れている。" },
+
+            { id: 15, word: "live in the moment", hint: "今を生きる", phrase: "They (____).", p_hint: "彼らは今を大切に生きている。" },
+
+            { id: 16, word: "the future", hint: "将来・未来", phrase: "Thinking about (____).", p_hint: "将来のことを考える。" },
+
+            { id: 17, word: "waste", hint: "無駄にする", phrase: "Stop (____)ing the \"now\".", p_hint: "「今」を無駄にするのをやめる。" },
+
+            { id: 18, word: "every day", hint: "毎日", phrase: "They enjoy (____).", p_hint: "彼らは毎日を楽しんでいる。" },
+
+            { id: 19, word: "like a party", hint: "パーティーのように", phrase: "It’s (____) every night.", p_hint: "毎晩パーティーのようです。" },
+
+            { id: 20, word: "salary", hint: "給料", phrase: "Their (____)ies are lower.", p_hint: "彼らの給料はもっと低い。" },
+
+            { id: 21, word: "afford", hint: "余裕がある", phrase: "They can’t (____) much.", p_hint: "彼らにはあまり余裕がない。" },
+
+            { id: 22, word: "enjoyment", hint: "楽しみ", phrase: "Finding (____) in life.", p_hint: "人生に楽しみを見出す。" },
+
+            { id: 23, word: "envious", hint: "羨ましい", phrase: "I felt a bit (____).", p_hint: "少し羨ましく感じた。" },
+
+            { id: 24, word: "happy", hint: "幸せ", phrase: "They look so (____).", p_hint: "彼らはとても幸せそうだ。" },
+
+            { id: 25, word: "capitalism", hint: "資本主義", phrase: "Capitalist society.", p_hint: "資本主義社会。" },
+
+            { id: 26, word: "work", hint: "働く", phrase: "(____)ing in Japan.", p_hint: "日本で働くこと。" },
+
+            { id: 27, word: "money", hint: "お金", phrase: "Having more (____).", p_hint: "もっとお金があること。" },
+
+            { id: 28, word: "sense", hint: "感じる", phrase: "I (____)d that...", p_hint: "〜だと感じた。" },
+
+            { id: 29, word: "everything", hint: "すべて", phrase: "Money isn't (____).", p_hint: "お金がすべてではない。" },
+
+            { id: 30, word: "vibe", hint: "雰囲気", phrase: "I loved the (____) there.", p_hint: "あそこの雰囲気が好きだった。" },
+
+            { id: 31, word: "positive", hint: "ポジティブな", phrase: "Such a (____) attitude.", p_hint: "なんて前向きな姿勢なんだ。" },
+
+            { id: 32, word: "connect", hint: "繋がる・通じ合う", phrase: "(____) with people.", p_hint: "人々と心を通わせる。" },
+
+            { id: 33, word: "experience", hint: "経験", phrase: "An eye-opening (____).", p_hint: "目から鱗の経験。" },
+
+            { id: 34, word: "sacrifice", hint: "犠牲にする", phrase: "(____) the present.", p_hint: "現在を犠牲にする。" },
+
+            { id: 35, word: "mindset", hint: "考え方", phrase: "Their (____) is different.", p_hint: "彼らの考え方は違う。" },
+
+            { id: 36, word: "after work", hint: "仕事の後", phrase: "Go out (____).", p_hint: "仕事の後に出かける。" },
+
+            { id: 37, word: "genuine", hint: "純粋な・本物の", phrase: "(____) happiness.", p_hint: "純粋な幸せ。" },
+
+            { id: 38, word: "environment", hint: "環境", phrase: "A different (____).", p_hint: "異なる環境。" },
+
+            { id: 39, word: "comparison", hint: "比較", phrase: "In (____) with Japan.", p_hint: "日本と比較して。" },
+
+            { id: 40, word: "value", hint: "価値観・価値", phrase: "Their (____)s are simple.", p_hint: "彼らの価値観はシンプルだ。" },
+
+            { id: 41, word: "socialize", hint: "交流する", phrase: "(____) with locals.", p_hint: "地元の人と親睦を深める。" },
+
+            { id: 42, word: "content", hint: "満足して", phrase: "They are (____) with life.", p_hint: "彼らは人生に満足している。" },
+
+            { id: 43, word: "vibrant", hint: "活気のある", phrase: "The city is so (____).", p_hint: "その街はとても活気がある。" },
+
+            { id: 44, word: "realize", hint: "気づく", phrase: "I (____)d that...", p_hint: "〜だと気づいた。" },
+
+            { id: 45, word: "lesson", hint: "教訓・レッスン", phrase: "A big life (____).", p_hint: "人生の大きな教訓。" },
+
+            { id: 46, word: "chill", hint: "まったりする", phrase: "Just (____)ing after work.", p_hint: "仕事の後にただまったりする。" },
+
+            { id: 47, word: "prioritize", hint: "優先する", phrase: "(____) your happiness.", p_hint: "自分の幸せを優先する。" },
+
+            { id: 48, word: "rich", hint: "豊かな", phrase: "Life is (____) there.", p_hint: "あそこの生活は心豊かだ。" },
+
+            { id: 49, word: "atmosphere", hint: "空気感・雰囲気", phrase: "A lively (____).", p_hint: "賑やかな雰囲気。" },
+
+            { id: 50, word: "balance", hint: "バランス", phrase: "Work-life (____).", p_hint: "仕事と生活のバランス。" }
+
+        ];
+
+ 
+
+        // --- STATE ---
+
+        let currentQueue = [];
+
+        let currentIndex = 0;
+
+        let weakList = JSON.parse(localStorage.getItem('cebu_weak_ids') || '[]');
+
+        let masteredList = JSON.parse(localStorage.getItem('cebu_mastered_ids') || '[]');
+
+ 
+
+        // --- STORAGE ---
+
+        function saveProgress() {
+
+            localStorage.setItem('cebu_weak_ids', JSON.stringify(weakList));
+
+            localStorage.setItem('cebu_mastered_ids', JSON.stringify(masteredList));
+
+        }
+
+ 
+
+        // --- NAVIGATION ---
+
+        function showScreen(id) {
+
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+
+            document.getElementById(id).classList.add('active');
+
+            window.scrollTo(0, 0);
+
+        }
+
+ 
+
+        function confirmExit() {
+
+            if (confirm("ホームに戻りますか？現在の学習データは保存されますが、このセッションの進捗は失われます。")) {
+
+                showScreen('home-screen');
+
+                renderHome();
+
+            }
+
+        }
+
+ 
+
+        // --- HOME LOGIC ---
+
+        function renderHome() {
+
+            const container = document.getElementById('section-list');
+
+            container.innerHTML = '';
+
+ 
+
+            for (let i = 0; i < 5; i++) {
+
+                const start = i * 10;
+
+                const end = start + 10;
+
+                const sectionIds = WORDS.slice(start, end).map(w => w.id);
+
+               
+
+                const sectionWeak = sectionIds.filter(id => weakList.includes(id)).length;
+
+                const sectionMasteredCount = sectionIds.filter(id => masteredList.includes(id)).length;
+
+                const isMastered = sectionMasteredCount === 10;
+
+                const isStarted = sectionWeak > 0 || sectionMasteredCount > 0;
+
+ 
+
+                const card = document.createElement('div');
+
+                card.className = "bg-white rounded-2xl p-5 shadow-sm border border-blue-50 flex flex-col";
+
+               
+
+                let statusBadge = `<span class="text-[10px] bg-slate-100 text-slate-400 px-2 py-0.5 rounded font-black">未着手</span>`;
+
+                if (isMastered) {
+
+                    statusBadge = `<span class="text-[10px] bg-emerald-100 text-emerald-600 px-2 py-0.5 rounded font-black">マスター済み ✨</span>`;
+
+                } else if (isStarted) {
+
+                    statusBadge = `<span class="text-[10px] bg-orange-100 text-orange-600 px-2 py-0.5 rounded font-black">残り苦手: ${sectionWeak}問</span>`;
+
+                }
+
+ 
+
+                card.innerHTML = `
+
+                    <div class="flex justify-between items-center mb-4">
+
+                        <div class="font-black text-slate-700">Section ${i + 1} <span class="text-[10px] text-slate-300 ml-1 font-normal">(${start+1}-${end})</span></div>
+
+                        ${statusBadge}
+
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+
+                        <button onclick="startQuiz(${start}, ${end}, false)" class="btn-bounce py-3 bg-blue-600 text-white rounded-xl text-sm font-bold shadow-md shadow-blue-100">
+
+                            ${isMastered ? 'もう一度解く' : '解いてみる'}
+
+                        </button>
+
+                        <button onclick="startQuiz(${start}, ${end}, true)" class="btn-bounce py-3 ${sectionWeak > 0 ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-slate-50 text-slate-300 border border-slate-100 cursor-not-allowed'} rounded-xl text-sm font-bold">
+
+                            苦手のみ
+
+                        </button>
+
+                    </div>
+
+                `;
+
+                container.appendChild(card);
+
+            }
+
+        }
+
+ 
+
+        // --- QUIZ LOGIC ---
+
+        function startQuiz(start, end, weakOnly) {
+
+            const sectionWords = WORDS.slice(start, end);
+
+            currentQueue = weakOnly ? sectionWords.filter(w => weakList.includes(w.id)) : [...sectionWords];
+
+           
+
+            if (currentQueue.length === 0) return;
+
+           
+
+            currentIndex = 0;
+
+            showScreen('quiz-screen');
+
+            updateQuestion();
+
+        }
+
+ 
+
+        function updateQuestion() {
+
+            const item = currentQueue[currentIndex];
+
+            document.getElementById('progress-text').innerText = `${currentIndex + 1} / ${currentQueue.length}`;
+
+            document.getElementById('hint-text').innerText = item.hint;
+
+            document.getElementById('phrase-hint-text').innerText = item.p_hint;
+
+            document.getElementById('phrase-display').innerText = item.phrase;
+
+ 
+
+            // UI Reset
+
+            document.getElementById('answer-area').classList.add('hidden');
+
+            document.getElementById('action-area').classList.remove('hidden');
+
+            document.getElementById('show-answer-btn').classList.remove('hidden');
+
+        }
+
+ 
+
+        function revealAnswer() {
+
+            const item = currentQueue[currentIndex];
+
+           
+
+            // Format word (Capitalize if at start)
+
+            let formattedWord = item.word.toLowerCase();
+
+            if (item.phrase.startsWith("(____)")) {
+
+                formattedWord = formattedWord.charAt(0).toUpperCase() + formattedWord.slice(1);
+
+            }
+
+ 
+
+            document.getElementById('correct-word').innerText = formattedWord;
+
+            document.getElementById('phrase-display').innerText = item.phrase.replace("(____)", formattedWord);
+
+           
+
+            document.getElementById('answer-area').classList.remove('hidden');
+
+            document.getElementById('action-area').classList.add('hidden');
+
+           
+
+            // Auto play word
+
+            playAudio('word');
+
+        }
+
+ 
+
+        function handleJudge(isCorrect) {
+
+            const item = currentQueue[currentIndex];
+
+           
+
+            if (isCorrect) {
+
+                // Remove from weak, add to mastered
+
+                weakList = weakList.filter(id => id !== item.id);
+
+                if (!masteredList.includes(item.id)) masteredList.push(item.id);
+
+            } else {
+
+                // Add to weak, remove from mastered
+
+                if (!weakList.includes(item.id)) weakList.push(item.id);
+
+                masteredList = masteredList.filter(id => id !== item.id);
+
+            }
+
+            saveProgress();
+
+ 
+
+            // Next or End
+
+            currentIndex++;
+
+            if (currentIndex < currentQueue.length) {
+
+                updateQuestion();
+
+            } else {
+
+                alert("セクション終了！よく頑張りました。");
+
+                showScreen('home-screen');
+
+                renderHome();
+
+            }
+
+        }
+
+ 
+
+        // --- AUDIO ENGINE ---
+
+        function playAudio(type) {
+
+            const item = currentQueue[currentIndex];
+
+            let text = "";
+
+           
+
+            if (type === 'word') {
+
+                text = item.word;
+
+            } else {
+
+                let formattedWord = item.word.toLowerCase();
+
+                if (item.phrase.startsWith("(____)")) {
+
+                    formattedWord = formattedWord.charAt(0).toUpperCase() + formattedWord.slice(1);
+
+                }
+
+                text = item.phrase.replace("(____)", formattedWord);
+
+            }
+
+ 
+
+            window.speechSynthesis.cancel(); // Stop current speech
+
+            const msg = new SpeechSynthesisUtterance(text);
+
+            msg.lang = 'en-US';
+
+            msg.rate = 1.0;
+
+            window.speechSynthesis.speak(msg);
+
+        }
+
+ 
+
+        // Initialize
+
+        renderHome();
+
+    </script>
+
+</body>
+
+</html>
